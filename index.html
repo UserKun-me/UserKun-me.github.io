@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html data-page-node-id="U9iSTxUQN0ARfZUQOFr5FJ" lang="zh-CN">
+<head data-page-node-id="u5SDjZ200TzdCRt7RiSYBF">
+<meta data-page-node-id="npW7phqZ1bfAZBMA9dwXZj" charset="UTF-8">
+<meta data-page-node-id="2NL2qaIXSuzCayQw6fM6OV" content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
+<meta data-page-node-id="WqdideO5QSZZSj9SY38eel" content="light" name="color-scheme">
+<title data-page-node-id="mN4aSB6yeWhkZTk0JHeebz" data-pnid-children="bu0p64VcIH5gxjH0p69sYz">四级分数估算器</title>
+<style data-page-node-id="u8mAJSdulxVolVGkzW2hPP" data-pnid-children="MPXaV5dvXVnRFA5JQgO0KR">
+  * { box-sizing: border-box; }
+  :root { --ink: #1f2937; --muted: #6b7280; --line: #ebeff6; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, #eaf2ff 0%, #f5f0ff 46%, #e9faf6 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 34px 20px 26px; }
+  .page-head { text-align: center; margin-bottom: 22px; }
+  .page-head h1 {
+    margin: 0 0 8px; font-size: 27px; font-weight: 800; letter-spacing: .5px;
+    background: linear-gradient(90deg, #3b5bdb, #7048e8);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .page-head p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .layout { display: grid; grid-template-columns: 1.12fr .88fr; gap: 20px; align-items: start; }
+  .card, .result { border-radius: 22px; }
+  .card {
+    padding: 22px 22px 20px; background: #fff;
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 14px 36px rgba(31,45,90,.09), 0 2px 8px rgba(31,45,90,.04);
+  }
+  .card-head h2 { margin: 0 0 4px; font-size: 17px; font-weight: 750; }
+  .card-head p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+  .group {
+    --accent: #4f7cff; --soft: rgba(79,124,255,.14);
+    margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line);
+  }
+  .group-title { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+  .group-title .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--soft); }
+  .group-title small { margin-left: auto; font-size: 11px; font-weight: 500; color: #98a2b3; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f4f7fb; }
+  .row:last-child { border-bottom: 0; }
+  .row label { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; font-weight: 600; color: #374151; cursor: pointer; }
+  .row label .hint { font-size: 11px; font-weight: 400; color: #9aa4b5; }
+  .ok-count { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 下拉框：去掉原生外观，用伪元素画箭头 */
+  .field { position: relative; flex-shrink: 0; }
+  .field select {
+    width: 104px; height: 38px; padding: 0 28px 0 11px;
+    font-family: inherit; font-size: 15px; font-weight: 700; color: #1f2937;
+    font-variant-numeric: tabular-nums; text-align: left; cursor: pointer;
+    background: #fbfcff; border: 1.5px solid #dfe6f2; border-radius: 10px; outline: none;
+    -webkit-appearance: none; -moz-appearance: none; appearance: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); background: #fff; }
+  .field::after {
+    content: ""; position: absolute; right: 13px; top: 50%;
+    width: 7px; height: 7px; margin-top: -5px;
+    border-right: 2px solid #8b95a8; border-bottom: 2px solid #8b95a8;
+    transform: rotate(45deg); pointer-events: none;
+  }
+
+  .actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn {
+    flex: 1; height: 43px; border: 0; border-radius: 12px; cursor: pointer;
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    transition: transform .12s, box-shadow .2s, filter .2s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { color: #fff; background: linear-gradient(135deg, #4f7cff, #7048e8); box-shadow: 0 7px 18px rgba(79,96,232,.28); }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-ghost { color: #4b5563; background: #f2f5fb; border: 1px solid #e5ebf5; }
+  .btn-ghost:hover { background: #e9eef8; }
+
+  .result {
+    position: sticky; top: 20px; overflow: hidden; padding: 24px;
+    color: #fff; --tone: #34d399;
+    background:
+      radial-gradient(760px 300px at 115% -12%, rgba(99,102,241,.42), transparent 62%),
+      radial-gradient(460px 260px at -18% 112%, rgba(20,184,166,.24), transparent 62%),
+      linear-gradient(145deg, #22305c 0%, #172340 48%, #0d152c 100%);
+    box-shadow: 0 18px 42px rgba(15,23,42,.28), 0 0 60px -28px var(--tone);
+  }
+  .result::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.07), transparent 42%); }
+  .result > * { position: relative; z-index: 1; }
+  .res-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; letter-spacing: .6px; color: rgba(255,255,255,.6); }
+  .res-head b { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.85); }
+  .total-wrap { display: flex; align-items: baseline; gap: 9px; margin: 14px 0 2px; }
+  .total { font-size: clamp(54px, 8.5vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -2.5px; font-variant-numeric: tabular-nums; text-shadow: 0 8px 26px rgba(0,0,0,.28); }
+  .den { font-size: 18px; font-weight: 600; color: rgba(255,255,255,.55); }
+  .caption { margin-top: 6px; font-size: 11.5px; color: rgba(255,255,255,.5); }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 8px 14px;
+    border-radius: 999px; font-size: 14px; font-weight: 700;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
+  }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
+  .ok { color: #6ee7b7; } .mid { color: #fdba74; } .low { color: #fca5a5; }
+  .status.ok { background: rgba(16,185,129,.15); border-color: rgba(110,231,183,.3); }
+  .status.mid { background: rgba(245,158,11,.15); border-color: rgba(253,186,116,.3); }
+  .status.low { background: rgba(239,68,68,.15); border-color: rgba(252,165,165,.3); }
+  .gap { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,.74); }
+
+  .bars { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); }
+  .bar-item { margin-bottom: 15px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; }
+  .bar-top .name { font-weight: 600; color: rgba(255,255,255,.9); }
+  .bar-top .val { font-size: 12px; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+  .bar-top .val b { font-size: 15px; color: #fff; }
+  .track { height: 9px; border-radius: 99px; background: rgba(255,255,255,.13); overflow: hidden; }
+  .fill { height: 100%; width: 0; border-radius: 99px; transition: width .35s cubic-bezier(.4,0,.2,1); }
+  .f1 { background: linear-gradient(90deg, #5b8cff, #9cc0ff); }
+  .f2 { background: linear-gradient(90deg, #2dd4bf, #86f0dc); }
+  .f3 { background: linear-gradient(90deg, #a78bfa, #f2a8d8); }
+  .res-foot { margin-top: 16px; font-size: 11px; text-align: center; color: rgba(255,255,255,.42); }
+
+  .mobile-bar { display: none; }
+  .note { margin-top: 22px; text-align: center; font-size: 12px; line-height: 1.7; color: #8b95a8; }
+
+  @media (max-width: 860px) {
+    .wrap { padding: 20px 14px 24px; }
+    .page-head h1 { font-size: 23px; }
+    .layout { grid-template-columns: 1fr; gap: 16px; }
+    .card { order: 1; padding: 18px 16px; }
+    .result { order: 2; position: static; padding: 22px 20px; }
+    .field select { font-size: 16px; }   /* 避免 iOS 聚焦时自动缩放页面 */
+    .mobile-bar {
+      display: flex; align-items: center; gap: 7px;
+      position: sticky; top: 0; z-index: 30;
+      margin-bottom: 14px; padding: 10px 14px; border-radius: 14px;
+      background: linear-gradient(120deg, #22305c, #0d152c);
+      box-shadow: 0 8px 22px rgba(15,23,42,.25);
+      font-size: 12px; color: rgba(255,255,255,.65);
+    }
+    .mobile-bar strong { font-size: 22px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .m-status { margin-left: auto; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .m-status.ok { color: #6ee7b7; background: rgba(16,185,129,.18); }
+    .m-status.mid { color: #fdba74; background: rgba(245,158,11,.18); }
+    .m-status.low { color: #fca5a5; background: rgba(239,68,68,.18); }
+  }
+  @media (max-width: 360px) {
+    .field select { width: 94px; padding-left: 8px; }
+    .group-title small { font-size: 10px; }
+  }
+</style>
+</head>
+<body data-page-node-id="zXLXatliA7cdHylkvH074H">
+<div data-page-node-id="v28rDRUg63zt38nF9WP0CD" class="wrap">
+  <header data-page-node-id="Bl3GCEfk0yeidBMezXxatP" class="page-head">
+    <h1 data-page-node-id="VICz6iyBlXLkz7i2UJyyn0"><!--pnid:wworG11KfQW7hZ6NlfAE7D-->四级分数估算器</h1>
+    <p data-page-node-id="TiQUdn3TcmZGwnjpRqNWtx"><!--pnid:Ig0nUX7PlDzIZX6EPYpDOx-->下拉选择错题数与写作 / 翻译估分，实时折算 710 分制成绩</p>
+  </header>
+
+  <div data-page-node-id="5YRH5JC8L5PLnG849HEWNj" aria-live="polite" class="mobile-bar">
+    <span data-page-node-id="XJIkvLQtFTBGGOJVx0L03Y"><!--pnid:kFCzK05zDZFIZXT9CLJQvM-->总分</span>
+    <strong data-page-node-id="kCXYwpWzAViih5LYgdSsvF" id="mTotal"><!--pnid:rbhkh39exFVKtVAqXVGQSG-->0</strong>
+    <span data-page-node-id="JUnCBRQJUa9Wxq0AUPsv50" class="m-den"><!--pnid:Jrht2GYcp5I1PP8oyAJlDe-->/ 710</span>
+    <span data-page-node-id="5PNc1ThgowVMt4BttdVjpZ" class="m-status low" id="mStatus"><!--pnid:mBLanoNAWKD7PmLGOp2pgz-->未到425</span>
+  </div>
+
+  <main data-page-node-id="M0UngwqvQrpL4FYY0IdGL1" class="layout">
+    <section data-page-node-id="MFlnySIxfY9jgo5URCTHmv" class="card">
+      <div data-page-node-id="dSsM4q2XokQBimXoyERYWu" class="card-head">
+        <h2 data-page-node-id="sMykK2ACoQPsFJn4tpKNYJ"><!--pnid:PUh1V5RzacGPXxXYenIPsQ-->选择答题情况</h2>
+        <p data-page-node-id="Bk6h2bIzHxXUPI5gw0QqRR"><!--pnid:t5KkuwVvgpBD1aZu0ZETJW-->题目类选择「错了几题」，系统自动换算成正确数；写作、翻译按 15 分制估分，每 0.5 分一档。选项已限定范围，不会产生无效输入。</p>
+      </div>
+
+      <div data-page-node-id="WTcC5zSIxwNESE3VYOWylP" class="group" style="--accent:#4f7cff; --soft:rgba(79,124,255,.14)">
+        <div data-page-node-id="LiDvKdOJKdOr8cZWZyPVSO" class="group-title"><span data-page-node-id="my9dHvFcouyeSGJ7Ajrug9" class="dot"></span><!--pnid:XmTkjKj7lz15jwOAIEkLIp-->听力<small data-page-node-id="fvZ4Ox0TtzRo64YP7eojrr"><!--pnid:ZuA2yUeguxA8ejFu14leKb-->共 25 题 · 折算满分 248.5</small></div>
+        <div data-page-node-id="BOSnp5WVvEV4jwrzZjbpjt" class="row">
+          <label data-page-node-id="34d5c3OZq2Q4ZqO6oLXutS" for="news"><!--pnid:rhwrEanSZuifzT1GuvZPFT-->短篇新闻<span data-page-node-id="MlYxHx59tGyvI2kcZyndGV" class="hint"><!--pnid:3YrM37SeyhDkyKF4qew2Jk-->共 7 题 · <b data-page-node-id="gMvmmqq8AwRHSr0QeHpd0r" class="ok-count" id="newsOk"><!--pnid:qCFAJGxMDSSUrjk1yf2MTy-->对 7 题</b></span></label>
+          <div data-page-node-id="GBeoaBr3LoLmfRoOKWYhEW" class="field"><select data-page-node-id="Q2JvPZ68xh31aW3HPlrmpr" id="news"></select></div>
+        </div>
+        <div data-page-node-id="zGb3v7jGIrT5WLPt2YFcOK" class="row">
+          <label data-page-node-id="gPXpp66J3QyDUqq5Bu0yUp" for="conv"><!--pnid:uztBNSpWBujKNP1so5Fr1f-->长对话<span data-page-node-id="8ULzEKX2OI5FLnMZrlOjsC" class="hint"><!--pnid:6a9BBF8ipXZMjjjn9PuN1e-->共 8 题 · <b data-page-node-id="tRjL6m7ZFM1tGiDRfniJ5k" class="ok-count" id="convOk"><!--pnid:UceThC4MwSeULLoKlicMlb-->对 8 题</b></span></label>
+          <div data-page-node-id="cL3sDogFOreoLMrODsM5ft" class="field"><select data-page-node-id="0KwxUTIhNKc8btgYzoD2HH" id="conv"></select></div>
+        </div>
+        <div data-page-node-id="8KPvo0qlUAeYBEjQRa28Ns" class="row">
+          <label data-page-node-id="KjoXfz1U5fLkoEUCjbF11B" for="pass"><!--pnid:z1u1vgw7eiXQWT8OwFMDQJ-->听力篇章<span data-page-node-id="DKMoRqV0vw7wzxjLc7nney" class="hint"><!--pnid:FsHcC3zsw4nandX3j6fpcP-->共 10 题 · <b data-page-node-id="N3Nm19dxepNJyIfskRjUXt" class="ok-count" id="passOk"><!--pnid:HdwXuOFVw9biBC8yi82Erg-->对 10 题</b></span></label>
+          <div data-page-node-id="kJ89QqeaTjkXJFsSxpbrJz" class="field"><select data-page-node-id="OrlOah3DNlagQ2rNo9KvGc" id="pass"></select></div>
+        </div>
+      </div>
+
+      <div data-page-node-id="4qY5Oggc9KWxqZMWJ5t3Sv" class="group" style="--accent:#14b8a6; --soft:rgba(20,184,166,.16)">
+        <div data-page-node-id="YXolmRjDanccfDifOXxWeF" class="group-title"><span data-page-node-id="O3gRvs6OhDPGrs0wReJ1vt" class="dot"></span><!--pnid:7HrPjcFiYRzS6Lph4pYhza-->阅读<small data-page-node-id="8ojiIBJzRnDG2zWlY9oyG9"><!--pnid:MNb2HRMX3PU4U9i4Tl4R8J-->共 30 题 · 折算满分 248.5</small></div>
+        <div data-page-node-id="A0ibBGGV3OReWOYbiNFzvu" class="row">
+          <label data-page-node-id="zEpSfzIZoP688NnpAYcbFB" for="word"><!--pnid:KBBOZ234hkZmqT34sXGRGY-->选词填空<span data-page-node-id="xotJZC915hdKRELrWigA19" class="hint"><!--pnid:7X4WZC8dPPzYNnbzsOHQwR-->共 10 题 · <b data-page-node-id="I3AWwSdN6S5xq8wl5M5bf7" class="ok-count" id="wordOk"><!--pnid:rYg1qxo41apSf33V6K9jbI-->对 10 题</b></span></label>
+          <div data-page-node-id="odGg8JRBLyp3Y3nt8RPg8h" class="field"><select data-page-node-id="mKMJuI8VCS3NOeyFRYArRO" id="word"></select></div>
+        </div>
+        <div data-page-node-id="f2IcW4z5gy3icD5lSHgvKJ" class="row">
+          <label data-page-node-id="coOvquZZVnMAjOoZkEx12m" for="match"><!--pnid:ob0Pr1ZgJ5K2E5Gh8t1j42-->长篇匹配<span data-page-node-id="HZjHiBJdX5wnytBilmaNmQ" class="hint"><!--pnid:xOFUtM96v3J4R7LB1doTUs-->共 10 题 · <b data-page-node-id="23ZaNzIRFdDrvvx2pC0ms7" class="ok-count" id="matchOk"><!--pnid:pfisRre5L5R9XMEgvwYFOz-->对 10 题</b></span></label>
+          <div data-page-node-id="Fg0QXGenGI2DEddOTzYXEC" class="field"><select data-page-node-id="ReULKXdFcYRU8LOv1tQj7Z" id="match"></select></div>
+        </div>
+        <div data-page-node-id="SKScLjyWasUSi8XII5wuaX" class="row">
+          <label data-page-node-id="nJNhsqapJSQhYXr54t6lhM" for="care"><!--pnid:gfIxzUr7Nu8z7P7sokIVpc-->仔细阅读<span data-page-node-id="4vGzTnnxLfqMX3m4Wft3UM" class="hint"><!--pnid:fn8IR4zN38PxyXczlyEPtC-->共 10 题 · <b data-page-node-id="32PJsAHSRTeQ2s0Vg9PuJ2" class="ok-count" id="careOk"><!--pnid:qB70x27wMMWu8HEptKcTID-->对 10 题</b></span></label>
+          <div data-page-node-id="5ve86B4uyADJbjz445IPhb" class="field"><select data-page-node-id="iIG5B7XS1F8nQbfv4dkI7Z" id="care"></select></div>
+        </div>
+      </div>
+
+      <div data-page-node-id="82YTciurldNkF4T65mfil2" class="group" style="--accent:#a855f7; --soft:rgba(168,85,247,.16)">
+        <div data-page-node-id="1TI3ewR8c7ShOHXtoprKox" class="group-title"><span data-page-node-id="KADbcb7yfHhCIyonJVVFib" class="dot"></span><!--pnid:MkMOCqDgQBAChBkvkPYDGQ-->写作与翻译<small data-page-node-id="TcwSzsko8PAzoDNO2C7jib"><!--pnid:5rt4RX7CqK7W0Z1oik6MUA-->各 15 分 · 折算满分 213</small></div>
+        <div data-page-node-id="mSOQQ7HXfcKHKfzfcYMmPj" class="row">
+          <label data-page-node-id="usbJiTmS74zpowX0m53cPQ" for="writing"><!--pnid:oQ16SnMzepddYMfLKEpBhk-->写作<span data-page-node-id="UIBhKrj1Tc52xJ69NiZ3I6" class="hint"><!--pnid:w3pq6apbiRJJKid7itJp4i-->15 分制估分 · <b data-page-node-id="xMaIKAjjO2PHER0P3Uqd3S" class="ok-count" id="writingOk"><!--pnid:dAiviGWvy1hc3rUSjGjqZT-->→ 0 分</b></span></label>
+          <div data-page-node-id="RTc3mR7fDuHn6zORvQwuKZ" class="field"><select data-page-node-id="Ags0KZZKFgQsXbbQXXLcvL" id="writing"></select></div>
+        </div>
+        <div data-page-node-id="E6XHIlR4iCN7kOO79ZZVro" class="row">
+          <label data-page-node-id="TBYTlUfheVXlMtbSM5SGRy" for="trans"><!--pnid:vu5ZpTCS7ErinGxwVgJqiy-->翻译<span data-page-node-id="1VSywxgaZfcDQ8npPPeD14" class="hint"><!--pnid:UdGb02phclBcwGDjcGSTrm-->15 分制估分 · <b data-page-node-id="7zJ3ox4B7mHXoSUbcftJp8" class="ok-count" id="transOk"><!--pnid:d50SuazrfRUh5ob2Osmh2L-->→ 0 分</b></span></label>
+          <div data-page-node-id="hI35rQ5uWpcOFa4hbvwS11" class="field"><select data-page-node-id="HOzeJQG64xnfngKk4eKnme" id="trans"></select></div>
+        </div>
+      </div>
+
+      <div data-page-node-id="eNO2YVsJfFpaFeZgVyFtQ2" class="actions">
+        <button data-page-node-id="WZcksh3Si69TWzIhXbHnss" class="btn btn-primary" id="example" type="button"><!--pnid:yHvYdIHmkByzSLcIjSgrd2-->填入示例</button>
+        <button data-page-node-id="krLhdryubdXXlx5H4QAsGT" class="btn btn-ghost" id="clear" type="button"><!--pnid:HIJByHazBSbCj1R7uUGuHB-->全部清零</button>
+      </div>
+    </section>
+
+    <section data-page-node-id="qBaIlFMRjNT0A7Da7frYj0" class="result" id="result">
+      <div data-page-node-id="7F7qqa1tStxLSIRmPfWr9r" class="res-head"><span data-page-node-id="QlaZfISVDC8yRfDu3DAoGi"><!--pnid:bYTaQteQOjYJZ3mX82EX3J-->估算总分</span><b data-page-node-id="4LC5t1FGHJKLs0newE6ony"><!--pnid:9SYieHgaekVTVtlMVs7E5r-->710 分制</b></div>
+      <div data-page-node-id="QfN5NBmPTl6u0ndopVxh2p" aria-live="polite" class="total-wrap">
+        <span data-page-node-id="t6K9TcH7NNTxMPGdLJOeRN" class="total" id="total"><!--pnid:VOJyEudPTnKHvqzS8LUPvX-->0</span><span data-page-node-id="d4Uma9j5CG17ItQlkQngFC" class="den"><!--pnid:hMLzsWBJHrsyqKY9NzEKyg-->/ 710</span>
+      </div>
+      <div data-page-node-id="m4AriCzA7fwtDadrc9pzLF" class="caption"><!--pnid:rM5CN9Ny4I3PLDtWEvLZ8N-->分项按原始分显示，总分四舍五入取整</div>
+      <div data-page-node-id="ghbXJSo4GwWFTYtblkpf11" class="status low" id="status"><i data-page-node-id="aerOvIxDs4CK8yAXI7qbsg"></i><span data-page-node-id="csCBICdeaIsKGKohBid1gN" id="statusText"><!--pnid:iBttdWPegaB67QebNLlvXC-->未到425</span></div>
+      <p data-page-node-id="7DWs5QsV7EdzUW7SbLhjhh" class="gap" id="gap"><!--pnid:CFQNtzO1YtGkhwbmIWf8QB-->距离 425 线还差 425 分</p>
+
+      <div data-page-node-id="E8l4QmnkHlPUXmcBh2ZT92" class="bars">
+        <div data-page-node-id="G1a9O4oxOo8rfb348Gx0gV" class="bar-item">
+          <div data-page-node-id="LS2YZ81ntQ86T7J6Muay9q" class="bar-top"><span data-page-node-id="zxDo6tqfQyvakoORcs7mFj" class="name"><!--pnid:V01wjXnKgcBPPXShYA8Lz0-->听力</span><span data-page-node-id="kkhiu0YMrY4YRaZy5jfvdY" class="val"><b data-page-node-id="5LGMZms0reMdTaw1EZnLiN" id="listenScore"><!--pnid:flajf4Gsi5eqOGVu8H2Kwm-->0</b><!--pnid:QChNm2a9L9bAEsGH1HmfFB--> / 248.5</span></div>
+          <div data-page-node-id="5lO0KGrisPv5ubivQ2T1h0" class="track"><div data-page-node-id="cH1R795oK6buw63ffSwlNh" class="fill f1" id="listenBar"></div></div>
+        </div>
+        <div data-page-node-id="w9Md9vPdNsC0S92wFrIwW5" class="bar-item">
+          <div data-page-node-id="k7Zp9VGAHWCCo8HkUsFBuz" class="bar-top"><span data-page-node-id="EFyZ9U4KV0n5EYYXnDSOID" class="name"><!--pnid:JpfASjsWMnc7MIvltcFaFk-->阅读</span><span data-page-node-id="sEyZmgmIDIbkvWqHNrmPoE" class="val"><b data-page-node-id="JurOmXYTvx7077st0PgmGk" id="readScore"><!--pnid:AjfRUivx4MUKL2ZUdeSWqG-->0</b><!--pnid:33DSqdi0ipdJmgsMHu7331--> / 248.5</span></div>
+          <div data-page-node-id="NmHx04SWOK0tbsUJx2D0NP" class="track"><div data-page-node-id="YpcsgB09AwR9jRzwl0UFV1" class="fill f2" id="readBar"></div></div>
+        </div>
+        <div data-page-node-id="NIJiD4vxsE5QyD02n5lLfI" class="bar-item">
+          <div data-page-node-id="Yjoi5EQxjaXBNmYiR1C6M9" class="bar-top"><span data-page-node-id="6nROlqUgnsWHEjv7jV1fmF" class="name"><!--pnid:acQJm48A6rukVnGIG8rPBJ-->写作 + 翻译</span><span data-page-node-id="6TIi0o9EYkwIync9HuLrI8" class="val"><b data-page-node-id="Ov8ZfBOovBGRsJX63Ln9uY" id="writScore"><!--pnid:fSHn3aelMwGRHTN42rwFnm-->0</b><!--pnid:AEseFJWb4LX7uhPl22L5S3--> / 213</span></div>
+          <div data-page-node-id="kVktCXC6WZPMRdW7yJp2pw" class="track"><div data-page-node-id="6Oaqi77xf7rtVBJWkMW2MK" class="fill f3" id="writBar"></div></div>
+        </div>
+      </div>
+      <div data-page-node-id="3CVuzu5FlTx3EzlHEW2tz7" class="res-foot"><!--pnid:G0jMZEgvpzcOmjxqPKUT87-->听力 248.5 + 阅读 248.5 + 写译 213 = 710</div>
+    </section>
+  </main>
+
+  <footer data-page-node-id="edxfE9uRFvCInM9eXnQMIP" class="note"><!--pnid:t3g5MQPNv81ROqitKcQbip-->按卷面原始分线性折算，仅供备考参考，最终以官方成绩单为准</footer>
+</div>
+
+<script data-page-node-id="FLCge4fDe6JD12h4bPk9EJ" data-pnid-children="vxiX2d0mgyPJsARhgk2yOr">
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 每个下拉框：范围、步长、选项文案类型、题目总数（写作/翻译为估分，无题数）
+  var spec = {
+    news:    { min: 0, max: 7,  step: 1,   kind: 'wrong', q: 7  },
+    conv:    { min: 0, max: 8,  step: 1,   kind: 'wrong', q: 8  },
+    pass:    { min: 0, max: 10, step: 1,   kind: 'wrong', q: 10 },
+    word:    { min: 0, max: 10, step: 1,   kind: 'wrong', q: 10 },
+    match:   { min: 0, max: 10, step: 1,   kind: 'wrong', q: 10 },
+    care:    { min: 0, max: 10, step: 1,   kind: 'wrong', q: 10 },
+    writing: { min: 0, max: 15, step: 0.5, kind: 'score' },
+    trans:   { min: 0, max: 15, step: 0.5, kind: 'score' }
+  };
+  var ids = Object.keys(spec);
+  var val = {};                                   // 各下拉框的当前值
+  var LISTEN_MAX = 248.5, READ_MAX = 248.5, WRIT_MAX = 213;
+
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function fix(n) { return parseFloat(n.toFixed(2)); }
+  function fmt(n) { return String(fix(n)); }
+  function pct(n, max) { return clamp(n / max * 100, 0, 100); }
+
+  // 按范围与步长生成下拉选项，天然杜绝超范围 / 非法输入
+  function buildOptions(id) {
+    var c = spec[id], sel = $(id), frag = document.createDocumentFragment();
+    for (var v = c.min; v <= c.max + 1e-9; v += c.step) {
+      var x = fix(v), opt = document.createElement('option');
+      opt.value = String(x);
+      opt.textContent = c.kind === 'wrong' ? ('错 ' + x + ' 题') : (x + ' 分');
+      frag.appendChild(opt);
+    }
+    sel.appendChild(frag);
+  }
+
+  ids.forEach(function (id) {
+    buildOptions(id);
+    val[id] = 0;
+    $(id).value = '0';
+    $(id).addEventListener('change', function () {
+      var c = spec[id], n = parseFloat(this.value);
+      val[id] = isFinite(n) ? fix(clamp(n, c.min, c.max)) : 0;
+      render();
+    });
+  });
+
+  function compute() {
+    var right = function (id) { return spec[id].q - val[id]; };
+    var listen = right('news') * 7.1 + right('conv') * 7.1 + right('pass') * 14.2;
+    var read   = right('word') * 3.55 + right('match') * 7.1 + right('care') * 14.2;
+    var writ   = val.writing * 7.1 + val.trans * 7.1;
+    return { listen: listen, read: read, writ: writ, total: Math.round(listen + read + writ) };
+  }
+
+  function render() {
+    var r = compute(), t = r.total, cls, txt, gap;
+
+    $('total').textContent = t;
+    $('mTotal').textContent = t;
+
+    $('listenScore').textContent = fmt(r.listen);
+    $('readScore').textContent   = fmt(r.read);
+    $('writScore').textContent   = fmt(r.writ);
+    $('listenBar').style.width = pct(r.listen, LISTEN_MAX) + '%';
+    $('readBar').style.width   = pct(r.read, READ_MAX) + '%';
+    $('writBar').style.width   = pct(r.writ, WRIT_MAX) + '%';
+
+    var badgeMap = { news: 'newsOk', conv: 'convOk', pass: 'passOk', word: 'wordOk', match: 'matchOk', care: 'careOk' };
+    Object.keys(badgeMap).forEach(function (id) {
+      $(badgeMap[id]).textContent = '对 ' + fmt(spec[id].q - val[id]) + ' 题';
+    });
+    $('writingOk').textContent = '→ ' + fmt(val.writing * 7.1) + ' 分';
+    $('transOk').textContent   = '→ ' + fmt(val.trans * 7.1) + ' 分';
+
+    if (t >= 520) {
+      cls = 'ok'; txt = '已达520目标';
+      gap = t > 520 ? '已超出 520 目标 ' + (t - 520) + ' 分，继续保持！' : '刚好达到 520 目标，稳住！';
+    } else if (t >= 425) {
+      cls = 'mid'; txt = '已过425线';
+      gap = '距离 520 目标还差 ' + (520 - t) + ' 分';
+    } else {
+      cls = 'low'; txt = '未到425';
+      gap = '距离 425 线还差 ' + (425 - t) + ' 分';
+    }
+    $('status').className = 'status ' + cls;
+    $('statusText').textContent = txt;
+    $('gap').textContent = gap;
+    $('mStatus').className = 'm-status ' + cls;
+    $('mStatus').textContent = txt;
+    $('result').style.setProperty('--tone', cls === 'ok' ? '#34d399' : (cls === 'mid' ? '#fbbf24' : '#fb7185'));
+  }
+
+  function setAll(obj) {
+    ids.forEach(function (id) { val[id] = obj[id]; $(id).value = String(obj[id]); });
+    render();
+  }
+
+  $('example').addEventListener('click', function () {
+    setAll({ news: 3, conv: 0, pass: 4, word: 4, match: 0, care: 3, writing: 8, trans: 8 });
+  });
+  $('clear').addEventListener('click', function () {
+    setAll({ news: 0, conv: 0, pass: 0, word: 0, match: 0, care: 0, writing: 0, trans: 0 });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
